@@ -33,4 +33,7 @@ register-shapes = "optimal_steps.cli:main"
 
 [tool.setuptools]
 packages = ["optimal_steps"]
-py-modules = ["register", "register_pair", "register_batch", "register_vertebrae", "register_lungs"]
+
+[tool.pytest.ini_options]
+# Own config, so that pytest does not pick the one of scikit-shapes (coverage of skshapes)
+testpaths = ["tests"]

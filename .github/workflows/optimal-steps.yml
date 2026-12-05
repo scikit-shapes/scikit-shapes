@@ -1,0 +1,37 @@
+name: optimal-steps
+
+on:
+  push:
+    branches: [main]
+    paths: ["optimal-steps/**", ".github/workflows/optimal-steps.yml"]
+  pull_request:
+    paths: ["optimal-steps/**", ".github/workflows/optimal-steps.yml"]
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: optimal-steps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install (CPU build of PyTorch)
+        run: |
+          pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install . pytest
+      - name: Cache KeOps kernels
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/keops*
+          key: keops-${{ runner.os }}-${{ hashFiles('optimal-steps/optimal_steps/**') }}
+          restore-keys: keops-${{ runner.os }}-
+      - name: Smoke test
+        # `pip install .` (not -e): the test runs against the installed package, as after
+        # `pip install git+...`, so the example data are downloaded by load_example().
+        run: pytest tests/ -v --durations=0

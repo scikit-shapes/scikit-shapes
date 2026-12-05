@@ -1,4 +1,4 @@
-"""Mesh utilities: vertex areas, edge lengths, texture coordinates."""
+"""Mesh utilities: vertex areas, point spacing, texture coordinates."""
 
 import numpy as np
 import pyvista as pv
@@ -23,10 +23,18 @@ def add_xy_tcoords_vtk(m, flip_v=True):
 def get_average_edge_length(
     mesh: pv.PolyData,
 ) -> float:
+    """Average spacing of the points: mean edge length of a mesh, or, for a point
+    cloud (no edges), mean distance from each point to its nearest neighbour."""
     edges = mesh.extract_all_edges()
-    sizes = edges.compute_cell_sizes(length=True, area=False, volume=False)
-    avg_length = np.mean(sizes.cell_data["Length"])
-    return avg_length
+    if edges.n_cells > 0:
+        sizes = edges.compute_cell_sizes(length=True, area=False, volume=False)
+        return float(np.mean(sizes.cell_data["Length"]))
+    if mesh.n_points < 2:
+        return 0.0
+    from scipy.spatial import cKDTree
+
+    dist, _ = cKDTree(np.asarray(mesh.points)).query(mesh.points, k=2)
+    return float(np.mean(dist[:, 1]))
 
 
 def compute_vertex_areas(

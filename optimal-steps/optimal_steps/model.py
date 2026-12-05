@@ -133,12 +133,12 @@ class DiffeomorphicRegistration:
             if np.any(self.sigmas <= 0):
                 raise ValueError("All values in sigmas must be strictly positive.")
             print(
-                f"Average edge length of source mesh: {mean_dist:.4f}. "
+                f"Average point spacing of the source: {mean_dist:.4f}. "
                 f"Using explicit sigma schedule: {self.sigmas.tolist()}"
             )
         else:
             print(
-                f"Average edge length of source mesh: {mean_dist:.4f}. "
+                f"Average point spacing of the source: {mean_dist:.4f}. "
                 f"Sigma final: {self.config.sigma_final}, init: {self.config.sigma_init}"
             )
             self.sigmas = np.logspace(

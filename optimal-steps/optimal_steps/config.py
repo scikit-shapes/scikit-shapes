@@ -9,6 +9,40 @@ import torch
 
 @dataclass
 class RegistrationConfig:
+    """Parameters of the registration. Lengths are in the units of the shapes (mm by default).
+
+    Most users only change the kernel radii and the regularisation:
+    ``register(source, target, config=RegistrationConfig(sigma_init=10, sigma_final=4))``.
+
+    Attributes:
+        sigma_init, sigma_final: Largest and smallest kernel radius. The registration goes
+            from coarse to fine, over n_scales radii spaced logarithmically between the two.
+            The paper uses 10 and 4 for vertebrae.
+        n_scales: Number of kernel radii.
+        sigmas: Explicit list of kernel radii; overrides sigma_init, sigma_final and n_scales.
+        outer_steps: Number of optimal steps (match, regularise, deform) per kernel radius.
+        lambda_reg: Regularisation weight: larger values give smoother, stiffer deformations.
+            Scaled by the number of source points, so that it does not depend on the sampling.
+            A scalar, or one value per scale.
+        metric_type: Data term: "point2point", "point2plane" or "plane2plane".
+        metric_alpha, metric_beta: Weights of the data term along the target normal and in
+            its tangent plane.
+        use_symmetric_correspondences: Also match each target point to its nearest source point.
+        trust_symmetric: Weight κ of these backward matches in the target positions, from 0
+            (forward matches only) to 1. A scalar, or one value per scale.
+        use_sinkhorn: Use the Sinkhorn-normalised kernel of the paper.
+        normal_weight: Weight of the normals in the matching, relative to the size of the source.
+        use_fpfh, fpfh_weight, fpfh_radius: FPFH descriptors, their weight in the matching
+            (scalar or one value per scale) and their radius.
+        feature_weight: Weight of the user-provided features (see register()) in the matching.
+        landmark_weight: Weight of the landmark pairs (see register()); 0 disables them.
+        incompressibility_weight, incompressibility_radius: Penalty on changes of local
+            density (not used in the paper; 0 disables it).
+        euler_precision_step_mm: Largest displacement of a point in one integration step.
+        solver_precision_mm: Tolerance of the conjugate gradient solver.
+        device: "auto" (CUDA if available, else CPU), "cuda" or "cpu".
+    """
+
     # Scale & Steps
     outer_steps: int = 4
     euler_precision_step_mm: float = 1.0

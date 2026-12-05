@@ -17,6 +17,7 @@ Modules:
     api        register(), RegistrationResult
     metrics    Chamfer distance, HD95, log-Jacobian variance (Table 1)
     cli        command-line interface
+    datasets   load_example(): example data, downloaded on first use
 """
 
 # Must stay the first import: sets up the compiler KeOps uses on macOS, before pykeops is imported.
@@ -24,6 +25,7 @@ from . import _keops_setup  # isort: skip
 
 from .alignment import align_rigid
 from .api import RegistrationResult, register
+from .datasets import load_example
 from .config import (
     LAMBDA_REG_REFERENCE_POINTS,
     RegistrationConfig,
@@ -52,6 +54,7 @@ __all__ = [
     "compute_vertex_areas",
     "effective_targets",
     "get_average_edge_length",
+    "load_example",
     "load_input",
     "per_scale",
     "register",
